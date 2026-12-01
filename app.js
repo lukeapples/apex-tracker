@@ -373,10 +373,9 @@ function getPeriodBounds(period) {
     const todayStart = new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate(), 4, 0, 0);
     endCutoff = Math.floor(todayStart.getTime() / 1000);
   } else if (period === 'week') {
-    const day = shifted.getDay() || 7;
-    start = new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate() - day + 1, 4, 0, 0);
+    start = new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate() - 6, 4, 0, 0);
   } else {
-    start = new Date(shifted.getFullYear(), shifted.getMonth(), 1, 4, 0, 0);
+    start = new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate() - 29, 4, 0, 0);
   }
 
   const rawCutoff = Math.floor(start.getTime() / 1000);
