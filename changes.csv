@@ -4661,3 +4661,7 @@
 1796474664,1006872929147,legend.Ash.specialEvent_damage,1242403,1242590
 1796474784,1006872929147,selected_legend,Ash,Seer
 1796475144,1006872929147,rank_score,10162,10135
+1796475266,1006872929147,total.specialEvent_kills,351,355
+1796475266,1006872929147,total.tactical_focus_of_attention_hits,,20
+1796475266,1006872929147,legend.Seer.tactical_focus_of_attention_hits,,20
+1796475266,1006872929147,legend.Seer.specialEvent_kills,,4
