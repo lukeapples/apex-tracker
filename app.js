@@ -136,8 +136,13 @@ function updateSplitInfo() {
 
   let rightBadge = '';
   if (nowSec < startTs) {
-    const daysToStart = Math.max(1, Math.ceil((startTs - nowSec) / 86400));
-    rightBadge = `<span class="split-countdown">Inizia tra ${daysToStart} ${daysToStart === 1 ? 'giorno' : 'giorni'}</span>`;
+    const diffSec = startTs - nowSec;
+    const daysToStart = Math.floor(diffSec / 86400);
+    const hoursToStart = Math.floor((diffSec % 86400) / 3600);
+    const startTxt = daysToStart >= 1
+      ? `Inizia tra ${daysToStart} ${daysToStart === 1 ? 'giorno' : 'giorni'}`
+      : `Inizia tra ${Math.max(1, hoursToStart)} ${hoursToStart === 1 ? 'ora' : 'ore'}`;
+    rightBadge = `<span class="split-countdown">&#x23F3; ${startTxt}</span>`;
   } else if (nowSec < endTs) {
     const diffSec = endTs - nowSec;
     const daysLeft = Math.floor(diffSec / 86400);
