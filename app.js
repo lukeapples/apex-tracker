@@ -1198,12 +1198,16 @@ function renderCompare() {
     return { uid: u, p, curRp, rpD, kD, matchesD, playtimeD, color: colors[origIdx % colors.length] };
   }).sort((a, b) => b.curRp - a.curRp);
 
-  $('compare-table').innerHTML = squadPlayers.map(item => `<tr>
+  const compareTable = $('compare-table');
+  const gradoTh = compareTable && compareTable.closest('table')?.querySelector('thead th:nth-child(2)');
+  if (gradoTh) gradoTh.style.textAlign = 'center';
+
+  compareTable.innerHTML = squadPlayers.map(item => `<tr>
     <td>
       <div><b>${esc(item.p.name || item.uid)}</b></div>
       <div class="status-line">${getRealtimeBadge(item.p)}</div>
     </td>
-    <td>${getRankVisual(item.p, item.curRp, isEndedScope)}</td>
+    <td style="text-align:center;vertical-align:middle"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px">${getRankVisual(item.p, item.curRp, isEndedScope)}</span></td>
     <td><b>${item.curRp >= 0 ? item.curRp : '\u2014'}</b></td>
     <td class="${item.rpD >= 0 ? 'up' : 'down'}">${item.rpD >= 0 ? '+' : ''}${item.rpD}</td>
     <td>${item.kD}</td>
