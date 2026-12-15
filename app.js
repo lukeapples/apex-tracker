@@ -1627,10 +1627,19 @@ function buildPlayerSessions(uid) {
       .map(c => c[0])
   );
 
-  // Scarta gli aggiornamenti storici di total.* (es. total.kills +31, total.damage +17352)
-  // che avvengono nello stesso istante della prima sincronizzazione di una leggenda
+  // Individua i timestamp in cui il giocatore cambia leggenda in lobby (senza fine partita Ranked)
+  // In quell'istante l'API scarica eventuali tracker arretrati della leggenda appena equipaggiata
+  const lobbySwitchTs = new Set(
+    legendTimeline
+      .filter(lt => !rawEv.some(other => other[2] === 'rank_score' && Math.abs(other[0] - lt[0]) <= 15))
+      .map(lt => lt[0])
+  );
+
+  // Scarta gli aggiornamenti storici di total.* alla prima sincronizzazione e i riallineamenti
+  // dei tracker che avvengono al cambio leggenda in lobby
   const ev = rawEv.filter(c => {
     if (c[2].startsWith('total.') && firstLegendSyncTs.has(c[0])) return false;
+    if (c[2] !== 'rank_score' && [...lobbySwitchTs].some(ts => Math.abs(c[0] - ts) <= 5)) return false;
     return true;
   });
 
