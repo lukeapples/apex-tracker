@@ -630,12 +630,14 @@ function computeRankFromRp(rp) {
 
 function buildRankSvgBadge(info, label) {
   const c = info.color || '#9aa4b0';
-  const divTxt = info.div || 'M';
-  return `<svg class="rank-icon" viewBox="0 0 36 36" width="28" height="28" role="img" aria-label="${label}" style="display:inline-block;vertical-align:middle">
+  const centerEl = info.div
+    ? `<text x="18" y="21.5" text-anchor="middle" fill="#f3f5f8" font-family="system-ui,sans-serif" font-weight="800" font-size="10" letter-spacing="0.3">${esc(info.div)}</text>`
+    : `<polygon points="18,11 23.5,18 18,25 12.5,18" fill="${c}" fill-opacity="0.85" stroke="#f3f5f8" stroke-width="1.2"/>`;
+  return `<svg class="rank-icon" viewBox="0 0 36 36" width="22" height="22" role="img" aria-label="${label}" style="width:22px;height:22px;display:inline-block;vertical-align:middle">
     <title>${label}</title>
-    <polygon points="18,2 32,10 30,26 18,34 6,26 4,10" fill="#161920" stroke="${c}" stroke-width="2.2"/>
-    <polygon points="18,6 28,12 26.5,24 18,30 9.5,24 8,12" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1" stroke-opacity="0.65"/>
-    <text x="18" y="21.5" text-anchor="middle" fill="#f3f5f8" font-family="system-ui,sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.4">${esc(divTxt)}</text>
+    <polygon points="18,3 31,10.5 29,25.5 18,33 7,25.5 5,10.5" fill="#161920" stroke="${c}" stroke-width="2.4"/>
+    <polygon points="18,7 27,12.5 25.5,23.5 18,29 10.5,23.5 9,12.5" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1" stroke-opacity="0.65"/>
+    ${centerEl}
   </svg>`;
 }
 
