@@ -599,7 +599,7 @@ function computeRankFromRp(rp) {
     const step = tiers[0].rp / 4;
     const divIdx = Math.min(3, Math.floor(rp / step));
     const divs = ['IV', 'III', 'II', 'I'];
-    return { tier: 'Rookie', div: divs[divIdx], slug: `rookie${4 - divIdx}`, color: '#8f96a3' };
+    return { tier: 'Rookie', div: divs[divIdx], slugBase: 'rookie', slug: `rookie${4 - divIdx}`, color: '#8f96a3' };
   }
 
   let idx = 0;
@@ -613,7 +613,7 @@ function computeRankFromRp(rp) {
   const slugBase = baseName.toLowerCase().replace(/[^a-z]/g, '');
 
   if (!next || !/\s+(IV|III|II|I)$/i.test(cur.name)) {
-    return { tier: baseName, div: '', slug: slugBase, color: cur.color || '#a349e5' };
+    return { tier: baseName, div: '', slugBase, slug: slugBase, color: cur.color || '#a349e5' };
   }
 
   const span = next.rp - cur.rp;
@@ -622,9 +622,42 @@ function computeRankFromRp(rp) {
   return {
     tier: baseName,
     div: divs[divIdx],
+    slugBase,
     slug: `${slugBase}${4 - divIdx}`,
     color: cur.color || '#9aa4b0'
   };
+}
+
+function buildRankSvgBadge(info, label) {
+  const c = info.color || '#9aa4b0';
+  const divTxt = info.div || 'M';
+  return `<svg class="rank-icon" viewBox="0 0 36 36" width="28" height="28" role="img" aria-label="${label}" style="display:inline-block;vertical-align:middle">
+    <title>${label}</title>
+    <polygon points="18,2 32,10 30,26 18,34 6,26 4,10" fill="#161920" stroke="${c}" stroke-width="2.2"/>
+    <polygon points="18,6 28,12 26.5,24 18,30 9.5,24 8,12" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1" stroke-opacity="0.65"/>
+    <text x="18" y="21.5" text-anchor="middle" fill="#f3f5f8" font-family="system-ui,sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.4">${esc(divTxt)}</text>
+  </svg>`;
+}
+
+function getRankIconBaseUrl(p) {
+  const candidates = [p && p.rank_img, ...Object.values(D.status || {}).map(s => s && s.rank_img)];
+  for (const url of candidates) {
+    if (typeof url === 'string' && /\/ranks\/[^/?#]+\.(png|webp|svg)/i.test(url)) {
+      return url.replace(/\/ranks\/[^/?#]+\.(png|webp|svg).*$/i, '/ranks/');
+    }
+  }
+  return 'https://api.mozambiquehe.re/assets/ranks/';
+}
+
+function handleRankImgFallback(img, slugBase, label, color, divTxt) {
+  if (!img.dataset.triedTierOnly && slugBase) {
+    img.dataset.triedTierOnly = '1';
+    img.src = img.src.replace(/\/ranks\/[^/?#]+\.(png|webp|svg)/i, `/ranks/${slugBase}.png`);
+    return;
+  }
+  const span = document.createElement('span');
+  span.innerHTML = buildRankSvgBadge({ color, div: divTxt }, label);
+  img.replaceWith(span.firstElementChild);
 }
 
 function getRankVisual(p, scopeRp = null, isEndedScope = false) {
@@ -635,12 +668,9 @@ function getRankVisual(p, scopeRp = null, isEndedScope = false) {
     const info = computeRankFromRp(scopeRp);
     if (info) {
       const label = esc(info.div ? `${info.tier} ${info.div}` : info.tier);
-      const fallbackHtml = `<span style="font-size:11px;font-weight:700;color:${info.color}">${label}</span>`;
-      if (p.rank_img && /\/ranks\/[a-z]+\d*\.png/i.test(p.rank_img)) {
-        const histUrl = p.rank_img.replace(/\/ranks\/[a-z]+\d*\.png/i, `/ranks/${info.slug}.png`);
-        return `<img src="${esc(histUrl)}" alt="${label}" title="${label}" class="rank-icon" onerror="this.outerHTML='<span style=&quot;font-size:11px;font-weight:700;color:${info.color}&quot;>${label}</span>'">`;
-      }
-      return fallbackHtml;
+      const baseUrl = getRankIconBaseUrl(p);
+      const histUrl = `${baseUrl}${info.slug}.png`;
+      return `<img src="${esc(histUrl)}" alt="${label}" title="${label}" class="rank-icon" onerror="handleRankImgFallback(this,'${esc(info.slugBase)}','${label}','${esc(info.color)}','${esc(info.div)}')">`;
     }
   }
 
