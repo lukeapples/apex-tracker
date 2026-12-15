@@ -590,7 +590,60 @@ function getRealtimeBadge(p) {
   return '<span class="dot dot-off"></span>Offline';
 }
 
-function getRankVisual(p) {
+function computeRankFromRp(rp) {
+  if (typeof rp !== 'number' || rp < 0) return null;
+  const tiers = [...getActiveRankTiers()].sort((a, b) => a.rp - b.rp);
+  if (!tiers.length) return null;
+
+  if (rp < tiers[0].rp) {
+    const step = tiers[0].rp / 4;
+    const divIdx = Math.min(3, Math.floor(rp / step));
+    const divs = ['IV', 'III', 'II', 'I'];
+    return { tier: 'Rookie', div: divs[divIdx], slug: `rookie${4 - divIdx}`, color: '#8f96a3' };
+  }
+
+  let idx = 0;
+  for (let i = 0; i < tiers.length; i++) {
+    if (rp >= tiers[i].rp) idx = i;
+  }
+
+  const cur = tiers[idx];
+  const next = tiers[idx + 1];
+  const baseName = cur.name.replace(/\s+(IV|III|II|I)$/i, '').trim();
+  const slugBase = baseName.toLowerCase().replace(/[^a-z]/g, '');
+
+  if (!next || !/\s+(IV|III|II|I)$/i.test(cur.name)) {
+    return { tier: baseName, div: '', slug: slugBase, color: cur.color || '#a349e5' };
+  }
+
+  const span = next.rp - cur.rp;
+  const divIdx = Math.min(3, Math.max(0, Math.floor(((rp - cur.rp) / span) * 4)));
+  const divs = ['IV', 'III', 'II', 'I'];
+  return {
+    tier: baseName,
+    div: divs[divIdx],
+    slug: `${slugBase}${4 - divIdx}`,
+    color: cur.color || '#9aa4b0'
+  };
+}
+
+function getRankVisual(p, scopeRp = null, isEndedScope = false) {
+  const liveUnranked = !p.rank || p.rank === 'Unranked' || p.rank === 'Rookie';
+  const useHistorical = scopeRp !== null && scopeRp >= 0 && (isEndedScope || (liveUnranked && scopeRp >= 1000));
+
+  if (useHistorical) {
+    const info = computeRankFromRp(scopeRp);
+    if (info) {
+      const label = esc(info.div ? `${info.tier} ${info.div}` : info.tier);
+      const fallbackHtml = `<span style="font-size:11px;font-weight:700;color:${info.color}">${label}</span>`;
+      if (p.rank_img && /\/ranks\/[a-z]+\d*\.png/i.test(p.rank_img)) {
+        const histUrl = p.rank_img.replace(/\/ranks\/[a-z]+\d*\.png/i, `/ranks/${info.slug}.png`);
+        return `<img src="${esc(histUrl)}" alt="${label}" title="${label}" class="rank-icon" onerror="this.outerHTML='<span style=&quot;font-size:11px;font-weight:700;color:${info.color}&quot;>${label}</span>'">`;
+      }
+      return fallbackHtml;
+    }
+  }
+
   const label = p.rank ? esc(p.rank + ' ' + (p.rank_div || '')) : '\u2014';
   if (p.rank_img) {
     return `<img src="${esc(p.rank_img)}" alt="${label}" title="${label}" class="rank-icon">`;
@@ -1070,6 +1123,7 @@ function calcLegendBreakdown(uid, period) {
 }
 
 function getSegmentStyle(hexColor) {
+  const isReset = (ctx) => Math.abs(ctx.p1.parsed.y - ctx.p0.parsed.y) > 1500;
   const isPause = (ctx) => {
     const t0 = ctx.p0.raw && ctx.p0.raw.realTs != null ? ctx.p0.raw.realTs * 1000 : ctx.p0.parsed.x;
     const t1 = ctx.p1.raw && ctx.p1.raw.realTs != null ? ctx.p1.raw.realTs * 1000 : ctx.p1.parsed.x;
@@ -1077,11 +1131,13 @@ function getSegmentStyle(hexColor) {
   };
 
   return {
+    borderDash: (ctx) => (isReset(ctx) ? [4, 4] : undefined),
     borderColor: (ctx) => {
+      if (isReset(ctx)) return hexColor.length === 7 ? hexColor + '66' : hexColor;
       if (!isPause(ctx)) return hexColor;
       return hexColor.length === 7 ? hexColor + '78' : hexColor;
     },
-    borderWidth: (ctx) => (isPause(ctx) ? 1.8 : 2.5)
+    borderWidth: (ctx) => (isPause(ctx) || isReset(ctx) ? 1.8 : 2.5)
   };
 }
 
@@ -1091,6 +1147,8 @@ function renderCompare() {
   const isRelative = $('compare-relative') && $('compare-relative').checked;
   const isCompact = isCompactChecked('compare');
   const scope = getActiveScopeBounds();
+  const nowSec = Math.floor(Date.now() / 1000);
+  const isEndedScope = scope.endTs !== Infinity && nowSec >= scope.endTs;
   const minCutoff = compareDays > 0
     ? Math.max(Math.floor(Date.now() / 1000) - compareDays * 86400, scope.startTs)
     : scope.startTs;
@@ -1113,7 +1171,7 @@ function renderCompare() {
       <div><b>${esc(item.p.name || item.uid)}</b></div>
       <div class="status-line">${getRealtimeBadge(item.p)}</div>
     </td>
-    <td>${getRankVisual(item.p)}</td>
+    <td>${getRankVisual(item.p, item.curRp, isEndedScope)}</td>
     <td><b>${item.curRp >= 0 ? item.curRp : '\u2014'}</b></td>
     <td class="${item.rpD >= 0 ? 'up' : 'down'}">${item.rpD >= 0 ? '+' : ''}${item.rpD}</td>
     <td>${item.kD}</td>
@@ -1750,7 +1808,12 @@ function buildPlayerSessions(uid) {
 
 function getPlayerRpTimeline(uid) {
   const scoped = getScopedChanges();
-  const realRp = scoped.filter(c => c[1] === uid && c[2] === 'rank_score');
+  const realRp = scoped.filter(c => {
+    if (c[1] !== uid || c[2] !== 'rank_score') return false;
+    // Ignora gli azzeramenti temporanei a 0 RP emessi dall'API al cambio split/stagione
+    if (c[4] === 0 && c[3] > 200) return false;
+    return true;
+  });
   if (!realRp.length) return [];
 
   const zeroSessions = buildPlayerSessions(uid).filter(s => s.rpDiff === 0);
