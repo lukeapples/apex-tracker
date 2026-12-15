@@ -569,6 +569,7 @@ function labelKey(k) {
 function isValidDelta(key, diff) {
   if (key === 'selected_legend' || typeof diff !== 'number' || Number.isNaN(diff)) return false;
   if (key !== 'rank_score' && diff <= 0) return false;
+  if (key === 'rank_score' && Math.abs(diff) > 1500) return false;
   if ((key.endsWith('.kills') || key.endsWith('.specialEvent_kills')) && diff > 35) return false;
   if ((key.endsWith('.damage') || key.endsWith('.specialEvent_damage')) && diff > 8000) return false;
   if (key.endsWith('.games_played') && diff > 20) return false;
@@ -1015,6 +1016,7 @@ function calcPeriodStats(uid, period) {
   getScopedChanges().filter(c => c[1] === uid && c[0] >= cutoff && c[0] < endCutoff && c[3] !== null && c[2] !== 'selected_legend').forEach(r => {
     const k = r[2];
     const diff = Math.round((r[4] - r[3]) * 100) / 100;
+    if (k === 'rank_score' && (r[3] === 0 || r[4] === 0) && Math.abs(diff) > 200) return;
     if (!isValidDelta(k, diff)) return;
 
     if (!agg[k]) agg[k] = { first: r[3], last: r[4], delta: 0, count: 0 };
@@ -1640,9 +1642,18 @@ function buildPlayerSessions(uid) {
       .map(lt => lt[0])
   );
 
-  // Scarta gli aggiornamenti storici di total.* alla prima sincronizzazione e i riallineamenti
-  // dei tracker che avvengono al cambio leggenda in lobby
+  // Individua i reset di grado da/verso 0 RP al cambio split o stagione
+  const isRankReset = (c) =>
+    c[2] === 'rank_score' && (
+      Math.abs(c[4] - c[3]) > 1500 ||
+      (c[4] === 0 && c[3] > 200) ||
+      (c[3] === 0 && c[4] > 200)
+    );
+
+  // Scarta i reset di split/stagione, gli aggiornamenti storici di total.* alla prima sincronizzazione
+  // e i riallineamenti dei tracker che avvengono al cambio leggenda in lobby
   const ev = rawEv.filter(c => {
+    if (isRankReset(c)) return false;
     if (c[2].startsWith('total.') && firstLegendSyncTs.has(c[0])) return false;
     if (c[2] !== 'rank_score' && [...lobbySwitchTs].some(ts => Math.abs(c[0] - ts) <= 5)) return false;
     return true;
