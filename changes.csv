@@ -8924,3 +8924,5 @@
 1797705388,1006872929147,legend.Wraith.rifts_squadmates_phased,586,588
 1797705391,581254566882849079,total.tactical_damage_blocked,131515,132520
 1797705391,581254566882849079,legend.Newcastle.tactical_damage_blocked,131515,132520
+1797705507,1006872929147,selected_legend,Wraith,Mirage
+1797705509,581254566882849079,selected_legend,Newcastle,Pathfinder
