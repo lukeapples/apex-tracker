@@ -9065,3 +9065,9 @@
 1797718262,1000489104156,legend.Conduit.tactical_shield_applied,1904823,1904922
 1797718264,1006872929147,total.kills,6761,6762
 1797718264,1006872929147,legend.Mirage.kills,290,291
+1797718358,1000489104156,selected_legend,Conduit,Seer
+1797718358,1000489104156,total.tactical_focus_of_attention_hits,,4
+1797718358,1000489104156,legend.Seer.kills,,0
+1797718358,1000489104156,legend.Seer.damage,,0
+1797718358,1000489104156,legend.Seer.tactical_focus_of_attention_hits,,4
+1797718360,1006872929147,selected_legend,Mirage,Ballistic
