@@ -9232,3 +9232,9 @@
 1797788185,1000489104156,legend.Conduit.damage,2306698,2307052
 1797788185,1000489104156,legend.Conduit.tactical_shield_applied,1911487,1912062
 1797788321,1006872929147,selected_legend,Mad Maggie,Axle
+1797788444,1000489104156,selected_legend,Conduit,Pathfinder
+1797788444,1000489104156,total.ziplines_used_by_squad,,0
+1797788444,1000489104156,legend.Pathfinder.kills,,0
+1797788444,1000489104156,legend.Pathfinder.damage,,0
+1797788444,1000489104156,legend.Pathfinder.ziplines_used_by_squad,,0
+1797788447,1006872929147,selected_legend,Axle,Alter
