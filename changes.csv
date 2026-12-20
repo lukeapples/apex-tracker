@@ -9196,3 +9196,9 @@
 1797783387,1006872929147,total.phase_walk_time,8520,8528
 1797783387,1006872929147,legend.Wraith.phase_walk_time,8520,8528
 1797783746,1006872929147,selected_legend,Wraith,Crypto
+1797783867,1000489104156,selected_legend,Conduit,Revenant
+1797783867,1000489104156,total.rev_ultimate_knocks_kills,,0
+1797783867,1000489104156,legend.Revenant.kills,,0
+1797783867,1000489104156,legend.Revenant.damage,,0
+1797783867,1000489104156,legend.Revenant.rev_ultimate_knocks_kills,,0
+1797783870,1006872929147,selected_legend,Crypto,Mirage
