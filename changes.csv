@@ -11538,3 +11538,8 @@
 1798495471,1006872929147,legend.Ash.specialEvent_damage,1251782,1251827
 1798495710,1000489104156,selected_legend,Conduit,Sparrow
 1798496187,1000489104156,selected_legend,Sparrow,Conduit
+1798533511,1006872929147,selected_legend,Ash,Mad Maggie
+1798533511,1006872929147,total.passive_highlight_time,49846,49859
+1798533511,1006872929147,total.tactical_drill_distance,12911,12917
+1798533511,1006872929147,legend.Mad Maggie.passive_highlight_time,49846,49859
+1798533511,1006872929147,legend.Mad Maggie.tactical_drill_distance,12911,12917
