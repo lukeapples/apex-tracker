@@ -11563,3 +11563,6 @@
 1798535672,1006872929147,total.tactical_drill_distance,12965,12976
 1798535672,1006872929147,legend.Mad Maggie.passive_highlight_time,50053,50059
 1798535672,1006872929147,legend.Mad Maggie.tactical_drill_distance,12965,12976
+1798535790,1006872929147,selected_legend,Mad Maggie,Wraith
+1798535790,1006872929147,total.phase_walk_time,9210,9214
+1798535790,1006872929147,legend.Wraith.phase_walk_time,9210,9214
