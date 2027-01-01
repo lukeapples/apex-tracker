@@ -12878,3 +12878,5 @@
 1798820905,1006872929147,legend.Lifeline.doc_drone_healing,14679,15007
 1798820905,1006872929147,legend.Lifeline.specialEvent_kills,64,65
 1798820905,1006872929147,legend.Lifeline.specialEvent_damage,38557,39468
+1798822112,581254566882849079,selected_legend,Catalyst,Ballistic
+1798822112,581254566882849079,legend.Ballistic.kills,,0
