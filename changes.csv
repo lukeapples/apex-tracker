@@ -13092,3 +13092,8 @@
 1798886786,1006872929147,legend.Mad Maggie.kills,690,691
 1798886786,1006872929147,legend.Mad Maggie.passive_highlight_time,52089,52139
 1798886786,1006872929147,legend.Mad Maggie.tactical_drill_distance,13553,13579
+1798886929,1006872929147,selected_legend,Mad Maggie,Seer
+1798886929,1006872929147,total.specialEvent_kills,638,639
+1798886929,1006872929147,total.tactical_focus_of_attention_hits,579,584
+1798886929,1006872929147,legend.Seer.tactical_focus_of_attention_hits,579,584
+1798886929,1006872929147,legend.Seer.specialEvent_kills,58,59
